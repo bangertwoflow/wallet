@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой кошелёк</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { margin: 0; padding: 24px; font-family: system-ui, sans-serif;
+         background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #13202b); }
+  .balance { font-size: 48px; font-weight: 700; margin: 32px 0 4px; }
+  .hint { color: var(--tg-theme-hint-color, #667788); }
+</style>
+</head>
+<body>
+  <h1 id="hello">Привет!</h1>
+  <div class="balance">0 TON</div>
+  <p class="hint">Тестовая версия. Кошелёк пока не создан.</p>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    const user = tg.initDataUnsafe.user;
+    if (user) document.getElementById("hello").textContent = "Привет, " + user.first_name + "!";
+  </script>
+</body>
+</html>
