@@ -9,24 +9,28 @@
   body { margin: 0; padding: 24px; font-family: system-ui, sans-serif;
          background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #13202b); }
   button, input { font: inherit; width: 100%; box-sizing: border-box; padding: 14px; margin-top: 12px; border-radius: 10px; }
-  button { border: 0; background: var(--tg-theme-button-color, #0088cc); color: var(--tg-theme-button-text-color, #fff); }
+  button { border: 0; background: #1464d2; color: #fff; }
   input { border: 1px solid #8895a0; background: transparent; color: inherit; }
   ol { columns: 2; font-size: 18px; line-height: 2; }
   .warn { border-left: 4px solid #e5484d; padding-left: 12px; }
   .balance { font-size: 48px; font-weight: 700; margin: 32px 0 4px; }
+  .card { background: #1464d2; color: #fff; border-radius: 20px; padding: 24px 16px; text-align: center; }
+  .card h1 { margin: 0; font-size: 22px; }
+  .actions { display: flex; gap: 8px; }
+  .actions button { background: #fff; color: #1464d2; font-size: 14px; font-weight: 600; padding: 12px 4px; }
   #error { color: #e5484d; }
 </style>
 </head>
 <body>
   <section id="start">
-    <h1>Мой кошелёк</h1>
+    <h1>MeWallet</h1>
     <p>У тебя ещё нет кошелька.</p>
     <button id="create">Создать кошелёк</button>
   </section>
 
   <section id="seed" hidden>
     <h2>Твоя сид-фраза</h2>
-    <p class="warn">Запиши 12 слов по порядку на бумаге. Кто знает эти слова, тот управляет кошельком. Потеряешь их — восстановить доступ нельзя. Никому их не отправляй.</p>
+    <p class="warn">Запиши 24 слова по порядку на бумаге. Кто знает эти слова, тот управляет кошельком. Потеряешь их — восстановить доступ нельзя. Никому их не отправляй.</p>
     <ol id="words"></ol>
     <button id="saved">Я записал</button>
   </section>
@@ -41,8 +45,16 @@
   </section>
 
   <section id="wallet" hidden>
-    <h2>Кошелёк создан</h2>
-    <div class="balance">0 TON</div>
+    <div class="card">
+      <h1>MeWallet</h1>
+      <div class="balance">0 TON</div>
+      <div class="actions">
+        <button>Пополнить</button>
+        <button>Отправить</button>
+        <button>Обменять</button>
+      </div>
+    </div>
+    <p id="note" role="status"></p>
     <p>Учебная версия: не отправляй сюда настоящие монеты.</p>
   </section>
 
@@ -58,14 +70,14 @@
     window.Telegram.WebApp.expand();
 
     $("create").onclick = () => {
-      words = generateMnemonic(wordlist).split(" ");
+      words = generateMnemonic(wordlist, 256).split(" ");
       $("words").innerHTML = words.map((w) => `<li>${w}</li>`).join("");
       show("seed");
     };
 
     $("saved").onclick = () => {
       const set = new Set();
-      while (set.size < 3) set.add(Math.floor(Math.random() * 12));
+      while (set.size < 3) set.add(Math.floor(Math.random() * 24));
       asked = [...set].sort((a, b) => a - b);
       $("fields").innerHTML = asked
         .map((i) => `<input placeholder="Слово №${i + 1}" autocomplete="off" autocapitalize="none" spellcheck="false">`)
@@ -86,6 +98,10 @@
       $("fields").innerHTML = "";
       show("wallet");
     };
+
+    document.querySelectorAll(".actions button").forEach((b) => {
+      b.onclick = () => ($("note").textContent = `«${b.textContent}» пока в разработке.`);
+    });
 
     $("back").onclick = () => show("seed");
   </script>
