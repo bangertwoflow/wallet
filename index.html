@@ -8,20 +8,86 @@
 <style>
   body { margin: 0; padding: 24px; font-family: system-ui, sans-serif;
          background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #13202b); }
+  button, input { font: inherit; width: 100%; box-sizing: border-box; padding: 14px; margin-top: 12px; border-radius: 10px; }
+  button { border: 0; background: var(--tg-theme-button-color, #0088cc); color: var(--tg-theme-button-text-color, #fff); }
+  input { border: 1px solid #8895a0; background: transparent; color: inherit; }
+  ol { columns: 2; font-size: 18px; line-height: 2; }
+  .warn { border-left: 4px solid #e5484d; padding-left: 12px; }
   .balance { font-size: 48px; font-weight: 700; margin: 32px 0 4px; }
-  .hint { color: var(--tg-theme-hint-color, #667788); }
+  #error { color: #e5484d; }
 </style>
 </head>
 <body>
-  <h1 id="hello">Привет!</h1>
-  <div class="balance">0 TON</div>
-  <p class="hint">Тестовая версия. Кошелёк пока не создан.</p>
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    const user = tg.initDataUnsafe.user;
-    if (user) document.getElementById("hello").textContent = "Привет, " + user.first_name + "!";
+  <section id="start">
+    <h1>Мой кошелёк</h1>
+    <p>У тебя ещё нет кошелька.</p>
+    <button id="create">Создать кошелёк</button>
+  </section>
+
+  <section id="seed" hidden>
+    <h2>Твоя сид-фраза</h2>
+    <p class="warn">Запиши 12 слов по порядку на бумаге. Кто знает эти слова, тот управляет кошельком. Потеряешь их — восстановить доступ нельзя. Никому их не отправляй.</p>
+    <ol id="words"></ol>
+    <button id="saved">Я записал</button>
+  </section>
+
+  <section id="check" hidden>
+    <h2>Проверка</h2>
+    <p>Введи слова с указанными номерами.</p>
+    <div id="fields"></div>
+    <p id="error"></p>
+    <button id="verify">Проверить</button>
+    <button id="back">Показать слова ещё раз</button>
+  </section>
+
+  <section id="wallet" hidden>
+    <h2>Кошелёк создан</h2>
+    <div class="balance">0 TON</div>
+    <p>Учебная версия: не отправляй сюда настоящие монеты.</p>
+  </section>
+
+  <script type="module">
+    import { generateMnemonic } from "https://esm.sh/@scure/bip39@1.3.0";
+    import { wordlist } from "https://esm.sh/@scure/bip39@1.3.0/wordlists/english";
+
+    const $ = (id) => document.getElementById(id);
+    const show = (id) => document.querySelectorAll("section").forEach((s) => (s.hidden = s.id !== id));
+    let words = [], asked = [];
+
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+
+    $("create").onclick = () => {
+      words = generateMnemonic(wordlist).split(" ");
+      $("words").innerHTML = words.map((w) => `<li>${w}</li>`).join("");
+      show("seed");
+    };
+
+    $("saved").onclick = () => {
+      const set = new Set();
+      while (set.size < 3) set.add(Math.floor(Math.random() * 12));
+      asked = [...set].sort((a, b) => a - b);
+      $("fields").innerHTML = asked
+        .map((i) => `<input placeholder="Слово №${i + 1}" autocomplete="off" autocapitalize="none" spellcheck="false">`)
+        .join("");
+      $("error").textContent = "";
+      show("check");
+    };
+
+    $("verify").onclick = () => {
+      const inputs = [...document.querySelectorAll("#fields input")];
+      const ok = inputs.every((el, n) => el.value.trim().toLowerCase() === words[asked[n]]);
+      if (!ok) {
+        $("error").textContent = "Слова не совпадают. Проверь запись и попробуй ещё раз.";
+        return;
+      }
+      words = [];
+      $("words").innerHTML = "";
+      $("fields").innerHTML = "";
+      show("wallet");
+    };
+
+    $("back").onclick = () => show("seed");
   </script>
 </body>
 </html>
